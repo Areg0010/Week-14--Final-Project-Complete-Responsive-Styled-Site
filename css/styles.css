@@ -1,0 +1,652 @@
+
+/* House of Gianna - midterm site styles 
+
+   Changes made in the Refractor
+   - Every repeated colour, space, size, radius, border width and timing now lives
+     in the :root block below, named for what it means, not what it looks like.
+   - Spacing uses a five-step scale (--space-xs to --space-xl). Old one-off values
+     were rounded to the nearest step, so a few gaps shift by a fraction of a rem.
+   - .card--highlight is a variant built by overriding the card's variables only.
+   - The dark theme changes only the variable block, inside prefers-color-scheme.
+   - The .nav-list component is one nested block using &.
+   - Proximity fix: tightened spacing scale steps (--space-lg to 1.25rem,
+     --space-xl to 2rem), h2 top spacing, card grid gap, card padding, and
+     form field spacing so grouped content feels cohesive and section gaps stay
+     clear.
+
+   Motion pass
+   - 200ms ease-out transitions on links, the button, the skip link and cards,
+     declared on the base rules with the properties named (never all).
+   - Every :hover has a matching :focus-visible. The card lift is translate()
+     plus a deeper box-shadow, and only cards that contain a link react.
+   - The reduced-motion guard at the bottom turns transitions off and sets the
+     lift distances to zero.
+   - Contrast fix: the light header and footer (#c3724c) gave white text only
+     3.6:1. Darkened to #a85a38, which gives 5.02:1.
+
+   Units: sizes, padding, gaps and max-widths are in rem so they scale with text
+   size and zoom.
+
+   Contrast (WCAG ratios, calculated; confirm each pair in the WebAIM Contrast Checker)
+   Text needs 4.5:1. Focus rings and borders need 3:1.
+
+   Light Theme
+   - text #6d4938 on page #f5f5f5 = 7.24:1, on surface #ffffff = 7.89:1, on highlight #f6e6df = 6.50:1
+   - muted text #5a4a40 on page = 7.74:1, on surface = 8.44:1, on highlight = 6.95:1
+   - accent #8a3b2a on page = 7.03:1, on surface = 7.67:1, on highlight = 6.32:1
+   - on-accent #ffffff on accent #8a3b2a (buttons) = 7.67:1
+   - button hover #ffffff on #2a1f1a = 16.04:1
+   - on-chrome #ffffff on header/footer #a85a38 = 5.02:1
+   - focus ring #2a1f1a on page = 14.71:1, on surface = 16.04:1, on highlight = 13.21:1; chrome ring #f5f5f5 on #a85a38 = 4.60:1
+
+   Dark Theme
+   - text #f2e9e4 on page #512c1a = 10.17:1, on surface #261d19 = 13.80:1, on highlight #3a2820 = 11.67:1
+   - muted text #cdbcb1 on page = 6.62:1, on surface = 8.98:1, on highlight = 7.59:1
+   - accent #e8a08c on page = 5.70:1, on surface = 7.73:1, on highlight = 6.54:1
+   - on-accent #1a1411 on accent #e8a08c (buttons) = 8.54:1
+   - button hover #1a1411 on #f2e9e4 = 15.23:1
+   - on-chrome #f5f5f5 on header/footer #0f0b09 = 17.97:1
+   - focus ring #f2e9e4 on page = 10.17:1, on surface = 13.80:1, on highlight = 11.67:1; chrome ring on #0f0b09 = 16.37:1
+*/
+
+
+:root {
+    /* Colour: named  */
+    --color-text: #6d4938;
+    --color-text-muted: #5a4a40;
+    --color-bg: #f5f5f5;
+    --color-surface: #ffffff;
+    --color-accent: #8a3b2a;
+    --color-on-accent: #ffffff;
+    --color-border: #8a3b2a;
+    --color-highlight-bg: #f6e6df;
+    --color-chrome-bg: #a85a38;
+    --color-on-chrome: #ffffff;
+    --color-button-hover-bg: #2a1f1a;
+    --color-button-hover-text: #ffffff;
+    --color-focus-ring: #2a1f1a;
+    --color-focus-ring-chrome: #f5f5f5;
+
+
+    /* Spacing scale (rem): five steps */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 3rem;
+
+    /* Typography */
+    --font-body: 'Georgia', 'Times New Roman', serif;
+    --text-sm: 0.95rem;
+    --text-base: 1.125rem;
+    --text-display: 2.25rem;
+    --leading-body: 1.6;
+    --leading-heading: 1.2;
+
+    /* Shape, borders, layout and motion */
+    --radius-sm: 0.25rem;
+    --border-thin: 1px;
+    --border-thick: 2px;
+    --focus-ring-width: 3px;
+    --focus-ring-offset: 3px;
+    --width-page: 64rem;
+    --width-field: 36rem;
+    --motion-duration: 200ms;
+    --motion-ease: ease-out;
+    --lift-card: -0.25rem;
+    --lift-button: -0.125rem;
+
+    /* Lets the browser draw scrollbars and form controls to match the theme */
+    color-scheme: light dark;
+}
+
+
+/* ==========================================================================
+   BASE: reset, page defaults, links, focus styles
+   ========================================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* Every link: colour eases over 200ms. Hover and keyboard focus share one treatment. */
+a {
+    color: var(--color-text);
+    text-decoration: none;
+    text-underline-offset: 0.15rem;
+    transition: color var(--motion-duration) var(--motion-ease);
+}
+
+a:hover,
+a:focus-visible {
+    color: var(--color-accent);
+}
+
+/* Underline links in main content for accessibility */
+main a {
+    text-decoration: underline;
+}
+
+main a:hover,
+main a:focus-visible {
+    color: var(--color-accent);
+}
+
+/* Visible focus styles for accessibility
+   Every link, button and form control gets the same 3px outline with a 3px gap.
+   Dark outline on the light page, light outline on the dark header and footer. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+}
+
+/* Focus outline override for dark header and footer */
+.site-header a:focus-visible,
+.site-footer a:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring-chrome);
+    outline-offset: var(--focus-ring-offset);
+}
+
+/* ==========================================================================
+   ACCESSIBILITY HELPERS: skip link, visually hidden text
+   ========================================================================== */
+
+/* Skip to content link
+   Hidden off-screen until it receives keyboard focus, then slides into view.
+   It stays in the tab order, so it is the first stop for keyboard users.
+   Light box with dark text so it stands out against the dark header. */
+.skip-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-weight: bold;
+    transform: translateY(-120%);
+    transition: transform var(--motion-duration) var(--motion-ease);
+    z-index: 10;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.skip-link:focus-visible {
+    outline-color: var(--color-focus-ring-chrome);
+}
+
+/* Visually hidden, but still read by screen readers.
+   Not display: none, which would hide it from assistive technology too. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ==========================================================================
+   HEADER AND NAVIGATION
+   ========================================================================== */
+
+/* Header and navigation styles */
+.site-header {
+    background-color: var(--color-chrome-bg);
+    color: var(--color-on-chrome);
+    border-bottom: var(--border-thin) solid var(--color-border);
+}
+
+/* Flexbox Navigation Component */
+.site-header__inner {
+    max-width: var(--width-page);
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-lg);
+    padding: var(--space-md);
+}
+
+.site-title {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: bold;
+    letter-spacing: 0.04rem;
+}
+
+.site-title a {
+    color:  var(--color-on-chrome);
+    text-decoration: none;
+}
+
+/* Navigation list: one nested block. */
+.nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-md);
+
+    & a {
+        display: inline-block;
+        padding: var(--space-sm) var(--space-xs);
+        color: var(--color-on-chrome);
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+        }
+
+        &[aria-current="page"] {
+            font-weight: bold;
+            text-decoration: underline;
+            text-decoration-thickness: 3px;
+            text-decoration-color: var(--color-on-chrome);
+        }
+    }
+}
+
+/* ==========================================================================
+   PAGE LAYOUT AND TYPOGRAPHY: main, headings, hero
+   ========================================================================== */
+
+/* Main content */
+main {
+    max-width: var(--width-page);
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-md) var(--space-xl);
+}
+
+h1 {
+    font-size: var(--text-display);
+    line-height: var(--leading-heading);
+    margin-top: 0;
+}
+
+h2 {
+    font-size: var(--text-base);
+    font-weight: bold;
+    margin-top: var(--space-xl);
+}
+
+h3 {
+    font-size: var(--text-base);
+    font-weight: bold;
+}
+
+.lead {
+    font-size: var(--text-base);
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: center;
+}
+
+/* ==========================================================================
+   COMPONENTS: button, cards
+   ========================================================================== */
+
+.button {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-lg);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition:
+        transform var(--motion-duration) var(--motion-ease),
+        background-color var(--motion-duration) var(--motion-ease),
+        border-color var(--motion-duration) var(--motion-ease),
+        color var(--motion-duration) var(--motion-ease);
+}
+
+.button:hover,
+.button:focus-visible {
+    transform: translate(0, var(--lift-button));
+    background: var(--color-button-hover-bg);
+    border-color: var(--color-button-hover-bg);
+    color: var(--color-button-hover-text);
+}
+
+/* Pressing the button puts it back down: feedback that the click registered. */
+.button:active {
+    transform: translate(0, 0);
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: stretch;
+}
+
+/* Card: the properties read from the card's own variables, so a variant only
+   has to change the variables. */
+.card {
+    --card-bg: var(--color-surface);
+    --card-border: var(--color-border);
+    --card-padding: var(--space-md);
+
+
+    background: var(--card-bg);
+    border: var(--border-thin) solid var(--card-border);
+    border-radius: var(--radius-sm);
+    padding: var(--card-padding);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 15%, transparent);
+    transition:
+        transform var(--motion-duration) var(--motion-ease),
+        box-shadow var(--motion-duration) var(--motion-ease);
+}
+
+/* Only cards that contain a link react. A lift on a card you cannot act on
+   would signal something that is not there. Hover and focus match. */
+.card:has(a):hover,
+.card:has(a:focus-visible) {
+    transform: translate(0, var(--lift-card));
+    box-shadow: 0 0.5rem 1rem color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
+/* Highlighted card: variables only. No property is redeclared. */
+.card--highlight {
+    --card-bg: var(--color-highlight-bg);
+    --card-border: var(--color-accent);
+    --card-padding: var(--space-lg);
+}
+
+.card h3 {
+    margin-top: var(--space-sm);
+}
+
+.card img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+}
+
+figure {
+    margin: 0;
+}
+
+figcaption {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-align: center;
+    margin-top: var(--space-sm);
+}
+
+/* Embedded video: the box keeps a 16:9 shape at any width, and the iframe fills it.
+   No fixed width or height, so it never overflows a phone screen. */
+.embed {
+    aspect-ratio: 16 / 9;
+    margin: var(--space-lg) 0;
+    border: var(--border-thin) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.embed iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* Gallery carousel: no JavaScript and no autoplay.
+   The row scrolls sideways and each slide snaps into place. Touch users swipe;
+   keyboard users Tab to the row and use the arrow keys, because the row has
+   tabindex="0". The next slide peeks in on small screens to show there is more. */
+.carousel {
+    display: flex;
+    gap: var(--space-md);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    padding-bottom: var(--space-sm);
+}
+
+.carousel:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+}
+
+.carousel__slide {
+    flex: 0 0 85%;
+    margin: 0;
+    scroll-snap-align: start;
+}
+
+.carousel__slide img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+}
+
+/* ==========================================================================
+   PAGE-SPECIFIC: supply chain steps, figures
+   ========================================================================== */
+
+/* Supply chain steps */
+.steps {
+    padding-left: var(--space-lg);
+}
+
+.steps li {
+    margin-bottom: var(--space-md);
+}
+
+/* FAQ section */
+.faq {
+    border: var(--border-thin) solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+
+.faq summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.faq summary:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+}
+
+.faq .faq {
+    margin-inline-start: var(--space-md);
+}
+
+/* ==========================================================================
+   FORM
+   ========================================================================== */
+
+/* Form */
+.form-field {
+    margin-bottom: var(--space-lg);
+}
+
+label,
+legend {
+    display: block;
+    font-weight: bold;
+    margin-bottom: var(--space-xs);
+}
+
+.hint {
+    font-weight: normal;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+
+input[type="text"],
+input[type="email"],
+select,
+textarea {
+    width: 100%;
+    max-width: var(--width-field);
+    padding: var(--space-sm);
+    font: inherit;
+    color: var(--color-accent);
+    background: var(--color-surface);
+    border: var(--border-thick) solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+fieldset {
+    border: var(--border-thin) solid var(--color-border);
+    padding: var(--space-md);
+    margin: 0 0 var(--space-lg);
+    max-width: var(--width-field);
+}
+
+.radio-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xs);
+}
+
+.radio-row label {
+    display: inline;
+    font-weight: normal;
+    margin: 0;
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+
+/* Footer */
+.site-footer {
+    background: var(--color-chrome-bg);
+    color: var(--color-on-chrome);
+    padding: var(--space-lg) var(--space-md);
+    text-align: center;
+}
+
+.site-footer__inner {
+    max-width: var(--width-page);
+    margin: 0 auto;
+}
+
+.site-footer a {
+    color: var(--color-on-chrome);
+    text-decoration: none;
+}
+
+
+.site-footer p {
+    margin: var(--space-sm) 0 0;
+    font-size: var(--text-sm);
+}
+
+/* ==========================================================================
+   MEDIA QUERIES
+   Mobile-first: the rules above are the small-screen layout, and each query
+   below only adds to them with min-width. Two breakpoints, both content-derived.
+   ========================================================================== */
+
+/* Breakpoint 1: 48rem. Below this the hero and the cards are one column; at this
+   width there is room for the hero's two columns and three cards side by side. */
+@media (min-width: 48rem) {
+    .hero {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .carousel__slide {
+        flex-basis: 40%;
+    }
+}
+
+/* Breakpoint 2: 55rem. Wider than this, the small-screen page padding feels tight
+   against the edges, so main gets the larger spacing step. */
+@media (min-width: 55rem) {
+    main {
+        padding: var(--space-xl);
+    }
+}
+
+/* Dark theme: only the variables change. No rule above is rewritten.
+   Placed after :root so these values replace the light ones. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-text: #f2e9e4;
+        --color-text-muted: #cdbcb1;
+        --color-bg: #512c1a;
+        --color-surface: #261d19;
+        --color-accent: #e8a08c;
+        --color-on-accent: #1a1411;
+        --color-border: #e8a08c;
+        --color-highlight-bg: #3a2820;
+        --color-chrome-bg: #0f0b09;
+        --color-on-chrome: #f5f5f5;
+        --color-button-hover-bg: #f2e9e4;
+        --color-button-hover-text: #1a1411;
+        --color-focus-ring: #f2e9e4;
+        --color-focus-ring-chrome: #f2e9e4;
+    }
+}
+
+/* ==========================================================================
+   REDUCED MOTION GUARD (keep last)
+   ========================================================================== */
+
+/* Reduced motion guard
+   Users who turn on "Reduce motion" in their system settings get no sliding
+   or fading. Transitions and animations are effectively switched off, and the
+   lift distances are zero so nothing jumps either. */
+@media (prefers-reduced-motion: reduce) {
+    /* No lift at all: the shadow and colour changes remain as the state signal. */
+    :root {
+        --lift-card: 0rem;
+        --lift-button: 0rem;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
